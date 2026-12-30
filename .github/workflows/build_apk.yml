@@ -44,14 +44,21 @@ jobs:
 
           real_fix = base64.b64decode("d2hlcmVUeXBlPE1hcDxTdHJpbmcsIGR5bmFtaWM+Pigp").decode()
 
-          for name in ("crm_core.dart", "main.dart"):
-              p = pathlib.Path("lib") / name
-              if p.exists():
-                  text = p.read_text(encoding="utf-8")
-                  text = re.sub(r"(?m)^Import\s+", "import ", text)
-                  if name == "crm_core.dart":
-                      text = re.sub(r"whereType[<>]*\(\)", real_fix, text)
-                  p.write_text(text, encoding="utf-8")
+          core_path = pathlib.Path("lib/crm_core.dart")
+          if core_path.exists():
+              text = core_path.read_text(encoding="utf-8")
+              text = re.sub(r"(?m)^Import\s+", "import ", text)
+              text = re.sub(r"whereType[<>]*\(\)", real_fix, text)
+              core_path.write_text(text, encoding="utf-8")
+
+          main_path = pathlib.Path("lib/main.dart")
+          if main_path.exists():
+              text = main_path.read_text(encoding="utf-8")
+              text = re.sub(r"(?m)^Import\s+", "import ", text)
+              text = re.sub(r"\bTextDirection\.rtl\b", "ui.TextDirection.rtl", text)
+              if "import 'dart:ui' as ui;" not in text:
+                  text = "import 'dart:ui' as ui;\n" + text
+              main_path.write_text(text, encoding="utf-8")
           EOF
 
       - name: Install dependencies
