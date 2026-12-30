@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -108,7 +109,7 @@ class _SellerHomeScreenState extends State<SellerHomeScreen> {
       context: context,
       isScrollControlled: true,
       builder: (_) => Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: ui.TextDirection.rtl,
         child: QuickLogSheet(customer: customer),
       ),
     );
@@ -135,7 +136,7 @@ class _SellerHomeScreenState extends State<SellerHomeScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: ui.TextDirection.rtl,
         child: AlertDialog(
           title: const Text('خروجی JSON (بکاپ)'),
           content: SizedBox(
