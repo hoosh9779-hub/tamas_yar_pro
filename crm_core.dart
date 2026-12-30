@@ -169,7 +169,7 @@ class Customer {
       estimatedValue: (json['estimatedValue'] as num?)?.toInt() ?? 0,
       isStarred: json['isStarred'] as bool? ?? false,
       logs: rawLogs
-          .whereType<Map<String, dynamic>>()
+          .whereType<Map<String, dynamic>()
           .map(InteractionLog.fromJson)
           .toList(),
     );
@@ -219,7 +219,7 @@ class BackupService {
       for (final c in existing) _dedupeKey(c): c,
     };
 
-    for (final item in rawCustomers.whereType<Map<String, dynamic>>()) {
+    for (final item in rawCustomers.whereType<Map<String, dynamic>()) {
       final imported = Customer.fromJson(item);
       final key = _dedupeKey(imported);
       final prev = mapByKey[key];
