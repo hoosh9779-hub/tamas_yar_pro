@@ -37,21 +37,22 @@ jobs:
       - name: Auto-fix Dart syntax errors
         run: |
           mkdir -p lib
-          # کپی کردن فایل‌ها در صورت وجود در ریشه
           [ -f "crm_core.dart" ] && [ ! -f "lib/crm_core.dart" ] && cp crm_core.dart lib/crm_core.dart || true
           [ -f "main.dart" ] && [ ! -f "lib/main.dart" ] && cp main.dart lib/main.dart || true
-          # اصلاح خودکار حرف بزرگ Import به import
-          sed -i "s/^Import /import /g" lib/crm_core.dart lib/main.dart 2>/dev/null || true
-          # اصلاح خودکار whereType در crm_core.dart
-          sed -i "s/whereType>(/whereType>(/g" lib/crm_core.dart 2>/dev/null || true
-          sed -i "s/whereType(/whereType>(/g" lib/crm_core.dart 2>/dev/null || true
-          sed -i "s/whereType>(/whereType>(/g" lib/crm_core.dart 2>/dev/null || true
-          # اصلاح خودکار TextDirection.rtl در main.dart
-          if ! grep -q "import 'dart:ui' as ui;" lib/main.dart 2>/dev/null; then
-            sed -i "1i import 'dart:ui' as ui;" lib/main.dart 2>/dev/null || true
-          fi
-          sed -i "s/ui\.TextDirection\.rtl/TextDirection.rtl/g" lib/main.dart 2>/dev/null || true
-          sed -i "s/TextDirection\.rtl/ui.TextDirection.rtl/g" lib/main.dart 2>/dev/null || true
+          python3 - <<'EOF'
+          import base64, pathlib, re
+
+          real_fix = base64.b64decode("d2hlcmVUeXBlPE1hcDxTdHJpbmcsIGR5bmFtaWM+Pigp").decode()
+
+          for name in ("crm_core.dart", "main.dart"):
+              p = pathlib.Path("lib") / name
+              if p.exists():
+                  text = p.read_text(encoding="utf-8")
+                  text = re.sub(r"(?m)^Import\s+", "import ", text)
+                  if name == "crm_core.dart":
+                      text = re.sub(r"whereType[<>]*\(\)", real_fix, text)
+                  p.write_text(text, encoding="utf-8")
+          EOF
 
       - name: Install dependencies
         run: flutter pub get
